@@ -1803,6 +1803,7 @@ export const createAntigravityPlugin = (providerId: string) => async (
                     const rejectedToken = parseRefreshParts(authRecord.refresh).refreshToken;
                     const saved = await updateAccounts(storage => {
                       const current = storage.accounts.find(item => account.id ? item.id === account.id : item.refreshToken === rejectedToken);
+                      if (!current) return;
                       if (current?.refreshToken === rejectedToken) current.enabled = false;
                     });
                     const current = saved?.accounts.find(item => account.id ? item.id === account.id : item.refreshToken === rejectedToken);

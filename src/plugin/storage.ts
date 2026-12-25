@@ -229,6 +229,7 @@ export function updateAccountCredentials(account: AccountMetadataV3, parts: { re
 export async function saveAccountCredentials(original: AccountMetadataV3, updated: AccountMetadataV3): Promise<AccountStorageV4 | null> {
   return updateAccounts(storage => {
     const current = storage.accounts.find(account => original.id ? account.id === original.id : account.refreshToken === original.refreshToken);
+    if (!current) return;
     if (current?.refreshToken === original.refreshToken) updateAccountCredentials(current, updated);
   });
 }

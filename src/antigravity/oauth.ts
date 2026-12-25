@@ -75,7 +75,7 @@ function decodeState(state: string): AntigravityAuthState {
   const normalized = state.replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized.padEnd(normalized.length + ((4 - normalized.length % 4) % 4), "=");
   const json = Buffer.from(padded, "base64").toString("utf8");
-  const parsed = JSON.parse(json);
+  const parsed = (() => { try { const __p = JSON.parse(json); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })();
   if (typeof parsed.verifier !== "string") {
     throw new Error("Missing PKCE verifier in state");
   }

@@ -382,7 +382,7 @@ export const AntigravityV2Plugin = Plugin.define({
       })()
       let result: LoaderResult | undefined
       try { result = await loading } finally { loading = undefined }
-      return result ?? getLoader()
+      return result ?? await getLoader()
     }
 
     const scopedFetch = (fallback: unknown, body?: Model.Info["body"]): Fetch => (input, init) => runCredentialOperation(async () => {
@@ -390,7 +390,7 @@ export const AntigravityV2Plugin = Plugin.define({
       const original: Fetch = typeof fallback === "function" ? fallback as Fetch : globalThis.fetch
       if (!await currentAuth()) throw new Error("Connect Google with Antigravity OAuth and enable an account to use this model")
       if (body && typeof init?.body === "string") {
-        init = { ...init, body: JSON.stringify(mergeBody(JSON.parse(init.body) as Record<string, unknown>, body)) }
+        init = { ...init, body: JSON.stringify(mergeBody((() => { try { const __p = JSON.parse(init.body); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })() as Record<string, unknown>, body)) }
       }
       const interceptor = await getLoader()
       const signal = AbortSignal.any([
@@ -654,6 +654,8 @@ export const AntigravityV2Plugin = Plugin.define({
       return cleanup
     } catch (error) {
       await cleanup()
+      requestLifetime.abort();
+      lifetime.abort();
       throw error
     }
   },

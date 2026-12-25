@@ -2165,8 +2165,10 @@ export function fixToolResponseGrouping(contents: any[]): any[] {
           collectedResponses.delete(matchedId);
           
           // Fix the ID and name to match expected
+          if (!orphanResp) continue;
           orphanResp.functionResponse.id = expectedId;
-          if (orphanResp.functionResponse.name === "unknown_function" && expectedName) {
+          if (orphanResp?.functionResponse.name === "unknown_function" && expectedName) {
+            if (!orphanResp) continue;
             orphanResp.functionResponse.name = expectedName;
           }
           
